@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Option P&amp;L">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<title>Option P&amp;L</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --text: #14171c;
+    --muted: #6b7280;
+    --border: #d9dde3;
+    --field: #ffffff;
+    --accent: #2563eb;
+    --accent-ink: #ffffff;
+    --seg: #e9ecf0;
+    --profit: #0d8a4c;
+    --loss: #d1302a;
+    --warn: #9a5b00;
+    --warn-bg: #fff4dc;
+    --profit-bg: #e6f5ec;
+    --loss-bg: #fdecea;
+    --neutral-bg: #eef0f3;
+    --grid: #e3e6ea;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #1a1d23;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --border: #30353d;
+      --field: #12151a;
+      --accent: #5b8cff;
+      --accent-ink: #0b0d10;
+      --seg: #23272e;
+      --profit: #3ecf84;
+      --loss: #ff6b5e;
+      --warn: #f2b84b;
+      --warn-bg: #3a2c10;
+      --profit-bg: #11301f;
+      --loss-bg: #3b1714;
+      --neutral-bg: #23272e;
+      --grid: #2a2f37;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .wrap { max-width: 540px; margin: 0 auto; }
+  header { padding: 6px 4px 12px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+  h1 .mr, h2 .mr { font-weight: 500; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  .mr { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+  h1 .mr { font-size: 15px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label, .lbl { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  label .mr, .lbl .mr { display: block; margin-top: 1px; }
+  .row2 > .field, .row2 > .field:last-child { display: flex; flex-direction: column; margin-bottom: 14px; }
+  .row2 > .field > label { flex: 1; }
+  .opt { color: var(--muted); font-weight: 400; font-size: 13px; }
+  input[type="text"] {
+    width: 100%;
+    height: 52px;
+    font-size: 18px; /* ≥16px prevents iOS auto-zoom */
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  input.bad { border-color: var(--loss); }
+  .err { color: var(--loss); font-size: 14px; margin-top: 6px; display: none; }
+  .err.show { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--seg); padding: 4px; border-radius: 14px;
+  }
+  .seg button {
+    min-height: 50px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--text);
+    font-size: 16px; font-weight: 600; font-family: inherit; line-height: 1.2;
+    cursor: pointer; padding: 6px 8px;
+  }
+  .seg button .mr { display: block; font-size: 12px; font-weight: 500; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .seg button[aria-pressed="true"] .mr { color: var(--accent-ink); opacity: .85; }
+  .stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+  .stepper input { text-align: center; padding: 0 4px; min-width: 0; }
+  .row2.lotrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  @media (max-width: 360px) { .row2.lotrow { grid-template-columns: 1fr; gap: 0; } }
+  .sbtn {
+    height: 52px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--field); color: var(--text); font-size: 24px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .sbtn:active, .btn:active, .seg button:active { transform: scale(.98); }
+
+  /* Result */
+  .result {
+    border-radius: 18px; padding: 18px 16px; text-align: center; margin-bottom: 14px;
+    background: var(--neutral-bg); border: 1px solid var(--border);
+  }
+  .result .big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; word-break: break-word; }
+  .result .tag { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .result .small { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .result.profit { background: var(--profit-bg); border-color: transparent; }
+  .result.profit .big, .result.profit .tag { color: var(--profit); }
+  .result.loss { background: var(--loss-bg); border-color: transparent; }
+  .result.loss .big, .result.loss .tag { color: var(--loss); }
+  .result.empty .big { font-size: 20px; font-weight: 600; color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--seg); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .k .mr { display: block; font-size: 12px; }
+  .stat .v { font-size: 18px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+  .pos { color: var(--profit); }
+  .neg { color: var(--loss); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+  .pill.ITM { background: var(--profit-bg); color: var(--profit); }
+  .pill.OTM { background: var(--loss-bg); color: var(--loss); }
+  .pill.ATM { background: var(--neutral-bg); color: var(--text); border: 1px solid var(--border); }
+
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .okmsg { background: var(--profit-bg); color: var(--profit); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .hidden { display: none !important; }
+
+  /* Chart */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .c-grid { stroke: var(--grid); stroke-width: 1; }
+  .c-zero { stroke: var(--muted); stroke-width: 1.2; }
+  .c-line { fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linejoin: round; }
+  .c-pfill { fill: var(--profit); opacity: .18; }
+  .c-lfill { fill: var(--loss); opacity: .18; }
+  .c-be { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 4; }
+  .c-strike { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; }
+  .c-txt { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .c-txt-b { fill: var(--accent); font-size: 11px; font-weight: 700; font-family: inherit; }
+  .c-dot { stroke: var(--card); stroke-width: 2.5; }
+  .c-dot.p { fill: var(--profit); }
+  .c-dot.l { fill: var(--loss); }
+  .c-dot.n { fill: var(--muted); }
+  .c-mlbl { font-size: 12px; font-weight: 700; font-family: inherit; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
+  .c-mlbl.p { fill: var(--profit); } .c-mlbl.l { fill: var(--loss); } .c-mlbl.n { fill: var(--text); }
+  .chart-empty { color: var(--muted); text-align: center; padding: 30px 0; font-size: 15px; }
+
+  /* Toggle */
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch { position: relative; width: 56px; height: 34px; flex: none; border: 0; border-radius: 999px; background: var(--border); cursor: pointer; padding: 0; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .18s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch[aria-checked="true"] { background: var(--profit); }
+  .switch[aria-checked="true"]::after { transform: translateX(22px); }
+
+  table.chg { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 12px; }
+  table.chg td { padding: 6px 0; border-bottom: 1px solid var(--grid); }
+  table.chg td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  table.chg tr.tot td { font-weight: 700; border-bottom: 0; }
+
+  .btn {
+    width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 17px; font-weight: 700; font-family: inherit; cursor: pointer; line-height: 1.2;
+  }
+  .btn .mr { display: inline; color: inherit; opacity: .85; margin-left: 6px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.ghost { background: transparent; color: var(--loss); border: 1.5px solid var(--border); min-height: 46px; font-size: 15px; }
+  .trades { list-style: none; padding: 0; margin: 12px 0 0; }
+  .trades li { display: grid; grid-template-columns: 1fr auto 44px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--grid); }
+  .trades .d { font-size: 14px; min-width: 0; }
+  .trades .d b { font-size: 15px; }
+  .trades .d span { color: var(--muted); display: block; font-size: 13px; }
+  .trades .p { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 16px; }
+  .trades .x { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .total-row { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0; font-size: 17px; font-weight: 700; }
+  .total-row .v { font-size: 22px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 8px 4px; }
+  footer b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Option P&amp;L Calculator <span class="mr">ऑप्शन नफा-तोटा कॅल्क्युलेटर</span></h1>
+    <div class="sub">Option buyer · CE / PE · Nifty 50 default</div>
+  </header>
+
+  <!-- INPUTS -->
+  <section class="card" aria-label="Trade inputs">
+    <div class="field">
+      <span class="lbl">Option type <span class="mr">ऑप्शन प्रकार</span></span>
+      <div class="seg" role="group" aria-label="Option type">
+        <button type="button" id="btnCE" aria-pressed="true">CE (Call)<span class="mr">कॉल</span></button>
+        <button type="button" id="btnPE" aria-pressed="false">PE (Put)<span class="mr">पुट</span></button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="strike">Strike <span class="mr">स्ट्राइक</span></label>
+        <input type="text" id="strike" inputmode="decimal" autocomplete="off" placeholder="e.g. 24500">
+        <div class="err" id="strike-err"></div>
+      </div>
+      <div class="field">
+        <label for="premium">Premium paid <span class="mr">भरलेला प्रीमियम</span></label>
+        <input type="text" id="premium" inputmode="decimal" autocomplete="off" placeholder="e.g. 120">
+        <div class="err" id="premium-err"></div>
+      </div>
+    </div>
+
+    <div class="row2 lotrow">
+      <div class="field">
+        <label for="lotSize">Lot size <span class="mr">लॉट आकार</span></label>
+        <input type="text" id="lotSize" inputmode="decimal" autocomplete="off" value="65">
+        <div class="err" id="lotSize-err"></div>
+      </div>
+      <div class="field">
+        <label for="lots">No. of lots <span class="mr">लॉट संख्या</span></label>
+        <div class="stepper">
+          <button type="button" class="sbtn" id="lotsMinus" aria-label="Decrease lots">−</button>
+          <input type="text" id="lots" inputmode="decimal" autocomplete="off" value="1">
+          <button type="button" class="sbtn" id="lotsPlus" aria-label="Increase lots">+</button>
+        </div>
+        <div class="err" id="lots-err"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Mode <span class="mr">पद्धत</span></span>
+      <div class="seg" role="group" aria-label="Mode">
+        <button type="button" id="btnA" aria-pressed="true">At expiry<span class="mr">एक्सपायरीला</span></button>
+        <button type="button" id="btnB" aria-pressed="false">Current trade<span class="mr">चालू ट्रेड</span></button>
+      </div>
+    </div>
+
+    <div id="modeA">
+      <div class="field">
+        <label for="spotExp">Nifty price at expiry <span class="mr">एक्सपायरीला निफ्टी भाव</span></label>
+        <input type="text" id="spotExp" inputmode="decimal" autocomplete="off" placeholder="e.g. 24650">
+        <div class="err" id="spotExp-err"></div>
+      </div>
+    </div>
+
+    <div id="modeB" class="hidden">
+      <div class="row2">
+        <div class="field">
+          <label for="ltp">Current premium (LTP) <span class="mr">सध्याचा प्रीमियम</span></label>
+          <input type="text" id="ltp" inputmode="decimal" autocomplete="off" placeholder="e.g. 155">
+          <div class="err" id="ltp-err"></div>
+        </div>
+        <div class="field">
+          <label for="spotNow">Nifty spot now <span class="opt">(optional)</span> <span class="mr">सध्याचा निफ्टी</span></label>
+          <input type="text" id="spotNow" inputmode="decimal" autocomplete="off" placeholder="for ITM/OTM">
+          <div class="err" id="spotNow-err"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <div class="result empty" id="result" aria-live="polite">
+    <div class="tag" id="resTag"></div>
+    <div class="big" id="resBig">Enter your trade</div>
+    <div class="small" id="resSmall">Fill in strike and premium to begin · स्ट्राइक आणि प्रीमियम भरा</div>
+  </div>
+
+  <section class="card" id="statsCard" aria-label="Key numbers">
+    <div class="stats">
+      <div class="stat"><div class="k">Breakeven <span class="mr">ना नफा ना तोटा</span></div><div class="v" id="sBE">–</div></div>
+      <div class="stat"><div class="k">Max loss <span class="mr">कमाल तोटा</span></div><div class="v" id="sMax">–</div></div>
+      <div class="stat"><div class="k">P/L in points <span class="mr">पॉइंट्समध्ये नफा/तोटा</span></div><div class="v" id="sPts">–</div></div>
+      <div class="stat"><div class="k">Return on premium <span class="mr">प्रीमियमवरील परतावा</span></div><div class="v" id="sRet">–</div></div>
+      <div class="stat"><div class="k">Moneyness <span class="mr">स्थिती</span></div><div class="v" id="sMon">–</div></div>
+      <div class="stat"><div class="k">Quantity <span class="mr">एकूण नग</span></div><div class="v" id="sQty">–</div></div>
+    </div>
+    <div class="note" id="statsNote"></div>
+  </section>
+
+  <!-- CHART -->
+  <section class="card" aria-label="Payoff chart">
+    <h2>Payoff at expiry <span class="mr">एक्सपायरीला पेऑफ आलेख</span></h2>
+    <div id="chartBox"><div class="chart-empty">Chart appears once strike and premium are valid.</div></div>
+    <div class="note" id="chartNote"></div>
+  </section>
+
+  <!-- SL / TARGET -->
+  <section class="card" aria-label="Stop-loss and target">
+    <h2>Stop-loss &amp; target <span class="opt">(optional, premium levels)</span> <span class="mr">स्टॉप-लॉस आणि लक्ष्य</span></h2>
+    <div class="row2">
+      <div class="field">
+        <label for="sl">Stop-loss <span class="mr">स्टॉप-लॉस</span></label>
+        <input type="text" id="sl" inputmode="decimal" autocomplete="off" placeholder="e.g. 90">
+        <div class="err" id="sl-err"></div>
+      </div>
+      <div class="field">
+        <label for="tgt">Target <span class="mr">लक्ष्य</span></label>
+        <input type="text" id="tgt" inputmode="decimal" autocomplete="off" placeholder="e.g. 180">
+        <div class="err" id="tgt-err"></div>
+      </div>
+    </div>
+    <div id="rrBox" class="hidden">
+      <div class="stats" style="margin-top:4px">
+        <div class="stat"><div class="k">Risk <span class="mr">जोखीम</span></div><div class="v neg" id="rrRisk">–</div></div>
+        <div class="stat"><div class="k">Reward <span class="mr">परतावा</span></div><div class="v pos" id="rrReward">–</div></div>
+      </div>
+      <div class="stat" style="margin-top:10px"><div class="k">Risk : Reward <span class="mr">जोखीम : परतावा</span></div><div class="v" id="rrRatio">–</div></div>
+      <div id="rrFlag"></div>
+    </div>
+  </section>
+
+  <!-- CHARGES -->
+  <section class="card" aria-label="Brokerage and charges">
+    <div class="switch-row">
+      <h2 style="margin:0">Include charges <span class="mr">ब्रोकरेज व शुल्क समाविष्ट करा</span></h2>
+      <button type="button" class="switch" id="chgSwitch" role="switch" aria-checked="false" aria-label="Include brokerage and charges"></button>
+    </div>
+    <div id="chgBox" class="hidden" style="margin-top:14px">
+      <div class="row2">
+        <div class="field">
+          <label for="brok">Brokerage / order (₹) <span class="mr">प्रति ऑर्डर</span></label>
+          <input type="text" id="brok" inputmode="decimal" autocomplete="off" value="20">
+          <div class="err" id="brok-err"></div>
+        </div>
+        <div class="field">
+          <label for="stt">STT % on sell <span class="mr">विक्रीवर STT</span></label>
+          <input type="text" id="stt" inputmode="decimal" autocomplete="off" value="0.15">
+          <div class="err" id="stt-err"></div>
+        </div>
+      </div>
+      <table class="chg" id="chgTable"></table>
+      <div class="note">Also includes NSE transaction charge 0.03503%, SEBI fee ₹10/crore, stamp duty 0.003% on buy, and 18% GST on brokerage + exchange + SEBI fees. All rates are estimates; check your broker's contract note.</div>
+    </div>
+  </section>
+
+  <!-- TRADE LIST -->
+  <section class="card" aria-label="Session trade list">
+    <h2>Session trade list <span class="mr">या सत्रातील ट्रेड यादी</span></h2>
+    <button type="button" class="btn" id="addTrade" disabled>+ Add this trade <span class="mr">ट्रेड जोडा</span></button>
+    <ul class="trades" id="tradeList"></ul>
+    <div id="tradeTotalWrap" class="hidden">
+      <div class="total-row"><span>Total P/L <span class="mr" style="display:inline">एकूण</span></span><span class="v" id="tradeTotal">–</span></div>
+      <button type="button" class="btn ghost" id="clearTrades">Clear list <span class="mr" style="display:inline;color:inherit">यादी साफ करा</span></button>
+    </div>
+    <div class="note">The list is kept only while this page is open, and nothing is saved.</div>
+  </section>
+
+  <footer>
+    <b>Educational purpose only. Not trading advice.</b><br>
+    केवळ शैक्षणिक हेतूसाठी. हा ट्रेडिंग सल्ला नाही.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { type: 'CE', mode: 'A', charges: false };
+  var trades = [];
+  var lastTrade = null;
+
+  /* ---------- Formatting (Indian lakh/crore grouping) ---------- */
+  function groupIN(intStr) {
+    if (intStr.length <= 3) return intStr;
+    var last3 = intStr.slice(-3);
+    var rest = intStr.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return rest + ',' + last3;
+  }
+  function fmtNum(n, dp) {
+    if (dp === undefined) dp = 2;
+    var neg = n < 0;
+    var s = Math.abs(n).toFixed(dp);
+    var parts = s.split('.');
+    var out = groupIN(parts[0]);
+    if (parts[1] && !/^0+$/.test(parts[1])) out += '.' + parts[1];
+    if (out === '0') neg = false;
+    return (neg ? '-' : '') + out;
+  }
+  function inr(n, dp) { var s = fmtNum(Math.abs(n), dp); return (n < 0 && s !== '0' ? '-' : '') + '₹' + s; }
+  function signedInr(n) { var s = fmtNum(Math.abs(n), 2); return (s === '0' ? '' : (n > 0 ? '+' : '-')) + '₹' + s; }
+  function compactInr(n) {
+    var a = Math.abs(n), sign = n < 0 ? '-' : '';
+    if (a >= 1e7) return sign + '₹' + trim(a / 1e7) + 'Cr';
+    if (a >= 1e5) return sign + '₹' + trim(a / 1e5) + 'L';
+    if (a >= 1e3) return sign + '₹' + trim(a / 1e3) + 'K';
+    return sign + '₹' + Math.round(a);
+  }
+  function trim(x) { return (Math.round(x * 10) / 10).toString(); }
+  function clsFor(v) { return Math.abs(v) < 0.005 ? '' : (v > 0 ? 'pos' : 'neg'); }
+
+  /* ---------- Input parsing & validation ---------- */
+  function readField(id, opts) {
+    var el = $(id);
+    var raw = el.value.trim().replace(/,/g, '').replace(/₹/g, '').replace(/\s+/g, '');
+    var res = { value: null, error: '', empty: raw === '' };
+    if (res.empty) {
+      if (opts.required && opts.showEmpty) res.error = opts.name + ' is required.';
+      return res;
+    }
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) {
+      res.error = 'Please enter a valid number for ' + opts.name.toLowerCase() + ' (digits only).';
+      return res;
+    }
+    var v = parseFloat(raw);
+    if (opts.integer && Math.floor(v) !== v) { res.error = opts.name + ' must be a whole number.'; return res; }
+    if (opts.positive && !(v > 0)) { res.error = opts.name + ' must be greater than 0.'; return res; }
+    if (opts.max !== undefined && v > opts.max) { res.error = opts.name + ' looks too large (max ' + fmtNum(opts.max) + ').'; return res; }
+    res.value = v;
+    return res;
+  }
+  function showErr(id, msg) {
+    var e = $(id + '-err'), el = $(id);
+    if (msg) { e.textContent = msg; e.classList.add('show'); el.classList.add('bad'); el.setAttribute('aria-invalid', 'true'); }
+    else { e.textContent = ''; e.classList.remove('show'); el.classList.remove('bad'); el.removeAttribute('aria-invalid'); }
+  }
+
+  /* ---------- Option maths ---------- */
+  function intrinsic(type, strike, spot) {
+    return type === 'CE' ? Math.max(spot - strike, 0) : Math.max(strike - spot, 0);
+  }
+  function moneyness(type, strike, spot) {
+    var band = strike * 0.001; // within ±0.1% of strike = ATM
+    if (Math.abs(spot - strike) <= band) return 'ATM';
+    if (type === 'CE') return spot > strike ? 'ITM' : 'OTM';
+    return spot < strike ? 'ITM' : 'OTM';
+  }
+  function calcCharges(buyPrem, sellPrem, qty, brokPerOrder, sttPct) {
+    var buyT = buyPrem * qty, sellT = sellPrem * qty;
+    var orders = sellT > 0 ? 2 : 1; // worthless at expiry → no sell order
+    var brok = brokPerOrder * orders;
+    var stt = sellT * sttPct / 100;
+    var txn = (buyT + sellT) * 0.03503 / 100;
+    var sebi = (buyT + sellT) * 10 / 1e7;
+    var stamp = buyT * 0.003 / 100;
+    var gst = 0.18 * (brok + txn + sebi);
+    return { brok: brok, stt: stt, txn: txn, sebi: sebi, stamp: stamp, gst: gst, orders: orders,
+             total: brok + stt + txn + sebi + stamp + gst };
+  }
+
+  /* ---------- Main update ---------- */
+  function update() {
+    var t = state.type, m = state.mode;
+
+    var strike = readField('strike', { name: 'Strike price', positive: true, max: 1e7 });
+    var prem = readField('premium', { name: 'Premium', positive: true, max: 1e6 });
+    var lot = readField('lotSize', { name: 'Lot size', positive: true, integer: true, required: true, showEmpty: true, max: 1e6 });
+    var lots = readField('lots', { name: 'Number of lots', positive: true, integer: true, required: true, showEmpty: true, max: 10000 });
+    showErr('strike', strike.error); showErr('premium', prem.error);
+    showErr('lotSize', lot.error); showErr('lots', lots.error);
+
+    var spotExp = { value: null }, ltp = { value: null }, spotNow = { value: null };
+    if (m === 'A') {
+      spotExp = readField('spotExp', { name: 'Nifty price', positive: true, max: 1e7 });
+      showErr('spotExp', spotExp.error); showErr('ltp', ''); showErr('spotNow', '');
+    } else {
+      ltp = readField('ltp', { name: 'Current premium', max: 1e6 });
+      spotNow = readField('spotNow', { name: 'Nifty spot', positive: true, max: 1e7 });
+      showErr('ltp', ltp.error); showErr('spotNow', spotNow.error); showErr('spotExp', '');
+    }
+
+    var core = strike.value !== null && prem.value !== null && lot.value !== null && lots.value !== null;
+    var K = strike.value, P = prem.value;
+    var qty = core ? lot.value * lots.value : null;
+
+    // Stop-loss / target validation depends on premium
+    var sl = readField('sl', { name: 'Stop-loss', max: 1e6 });
+    var tgt = readField('tgt', { name: 'Target', positive: true, max: 1e6 });
+    if (!sl.error && sl.value !== null && P !== null && sl.value >= P) sl.error = 'For a buyer, stop-loss should be below your entry premium (' + fmtNum(P) + ').';
+    if (!tgt.error && tgt.value !== null && P !== null && tgt.value <= P) tgt.error = 'Target should be above your entry premium (' + fmtNum(P) + ').';
+    showErr('sl', sl.error); showErr('tgt', tgt.error);
+
+    // Charges inputs
+    var brok = { value: 0 }, stt = { value: 0 };
+    if (state.charges) {
+      brok = readField('brok', { name: 'Brokerage', required: true, showEmpty: true, max: 10000 });
+      stt = readField('stt', { name: 'STT %', required: true, showEmpty: true, max: 5 });
+      showErr('brok', brok.error); showErr('stt', stt.error);
+    }
+    var chargesValid = !state.charges || (brok.value !== null && stt.value !== null);
+
+    // ---- Stats that need only core inputs
+    var be = null, maxLoss = null;
+    if (core) {
+      be = t === 'CE' ? K + P : K - P;
+      maxLoss = P * qty;
+      $('sBE').textContent = fmtNum(be);
+      $('sMax').innerHTML = '<span class="neg">' + inr(maxLoss) + '</span>';
+      $('sQty').textContent = fmtNum(qty, 0);
+    } else {
+      $('sBE').textContent = '–'; $('sMax').textContent = '–'; $('sQty').textContent = core === false && lot.value && lots.value ? fmtNum(lot.value * lots.value, 0) : '–';
+    }
+
+    // ---- P/L
+    var exitPrem = null, ptsPerUnit = null, spotForMon = null;
+    if (m === 'A' && spotExp.value !== null) spotForMon = spotExp.value;
+    if (m === 'B' && spotNow.value !== null) spotForMon = spotNow.value;
+
+    if (core) {
+      if (m === 'A' && spotExp.value !== null) {
+        exitPrem = intrinsic(t, K, spotExp.value);
+        ptsPerUnit = exitPrem - P;
+      } else if (m === 'B' && ltp.value !== null) {
+        exitPrem = ltp.value;
+        ptsPerUnit = ltp.value - P;
+      }
+    }
+
+    // Moneyness
+    if (core && spotForMon !== null) {
+      var mon = moneyness(t, K, spotForMon);
+      $('sMon').innerHTML = '<span class="pill ' + mon + '">' + mon + '</span>';
+    } else {
+      $('sMon').textContent = '–';
+    }
+
+    var resEl = $('result');
+    var gross = null, net = null, chg = null;
+    lastTrade = null;
+
+    if (core && ptsPerUnit !== null && chargesValid) {
+      gross = ptsPerUnit * qty;
+      if (state.charges) {
+        chg = calcCharges(P, exitPrem, qty, brok.value, stt.value);
+        net = gross - chg.total;
+      } else {
+        net = gross;
+      }
+      var shown = net;
+      var retPct = shown / (P * qty) * 100;
+
+      $('sPts').innerHTML = '<span class="' + clsFor(ptsPerUnit) + '">' + (ptsPerUnit > 0 ? '+' : '') + fmtNum(ptsPerUnit) + '</span>';
+      $('sRet').innerHTML = '<span class="' + clsFor(retPct) + '">' + (retPct > 0 ? '+' : '') + fmtNum(retPct) + '%</span>';
+
+      if (Math.abs(shown) < 0.005) {
+        resEl.className = 'result';
+        $('resTag').textContent = 'Breakeven · ना नफा ना तोटा';
+        $('resBig').textContent = 'BREAKEVEN';
+      } else if (shown > 0) {
+        resEl.className = 'result profit';
+        $('resTag').textContent = 'नफा';
+        $('resBig').textContent = 'PROFIT ' + inr(shown);
+      } else {
+        resEl.className = 'result loss';
+        $('resTag').textContent = 'तोटा';
+        $('resBig').textContent = 'LOSS ' + inr(Math.abs(shown));
+      }
+      var smallTxt = m === 'A'
+        ? 'At Nifty ' + fmtNum(spotExp.value) + ' · intrinsic value ' + fmtNum(exitPrem)
+        : 'Entry ' + fmtNum(P) + ' → LTP ' + fmtNum(ltp.value);
+      if (state.charges) smallTxt += ' · after ₹' + fmtNum(chg.total) + ' charges (gross ' + signedInr(gross) + ')';
+      $('resSmall').textContent = smallTxt;
+
+      lastTrade = {
+        type: t, strike: K, prem: P, exit: exitPrem, lots: lots.value, lot: lot.value,
+        mode: m, spot: m === 'A' ? spotExp.value : null, pl: shown, charges: state.charges
+      };
+    } else {
+      $('sPts').textContent = '–'; $('sRet').textContent = '–';
+      resEl.className = 'result empty';
+      $('resTag').textContent = '';
+      var anyErr = document.querySelector('.err.show');
+      if (anyErr) {
+        $('resBig').textContent = 'Check the highlighted fields';
+        $('resSmall').textContent = 'लाल रंगातील माहिती तपासा';
+      } else if (!core) {
+        $('resBig').textContent = 'Enter your trade';
+        $('resSmall').textContent = 'Fill in strike and premium to begin · स्ट्राइक आणि प्रीमियम भरा';
+      } else {
+        $('resBig').textContent = m === 'A' ? 'Enter Nifty price at expiry' : 'Enter current premium (LTP)';
+        $('resSmall').textContent = m === 'A' ? 'एक्सपायरीला निफ्टी भाव भरा' : 'सध्याचा प्रीमियम भरा';
+      }
+    }
+
+    // Stats note
+    var note = '';
+    if (core && state.charges && maxLoss !== null) note = 'Max loss excludes charges (about ₹' + fmtNum(calcCharges(P, 0, qty, brok.value || 0, stt.value || 0).total) + ' if the option expires worthless). ';
+    if (core && m === 'B' && spotNow.value === null) note += 'Add Nifty spot to see ITM/ATM/OTM and a marker on the chart.';
+    $('statsNote').textContent = note;
+
+    // Charges table
+    if (state.charges) {
+      if (chg) {
+        $('chgTable').innerHTML =
+          row('Gross P/L · एकूण', signedInr(gross), clsFor(gross)) +
+          row('Brokerage (' + chg.orders + ' order' + (chg.orders > 1 ? 's' : '') + ')', '₹' + fmtNum(chg.brok)) +
+          row('STT', '₹' + fmtNum(chg.stt)) +
+          row('Exchange txn charge', '₹' + fmtNum(chg.txn)) +
+          row('SEBI fee', '₹' + fmtNum(chg.sebi)) +
+          row('Stamp duty', '₹' + fmtNum(chg.stamp)) +
+          row('GST 18%', '₹' + fmtNum(chg.gst)) +
+          row('Total charges · एकूण शुल्क', '₹' + fmtNum(chg.total), 'neg') +
+          '<tr class="tot"><td>Net P/L · निव्वळ</td><td class="' + clsFor(net) + '">' + signedInr(net) + '</td></tr>';
+      } else {
+        $('chgTable').innerHTML = '<tr><td colspan="2" style="color:var(--muted)">Enter a full trade to see the charges breakdown.</td></tr>';
+      }
+    }
+
+    // Risk : reward
+    if (core && (sl.value !== null || tgt.value !== null) && !sl.error && !tgt.error) {
+      $('rrBox').classList.remove('hidden');
+      var riskU = sl.value !== null ? P - sl.value : null;
+      var rewU = tgt.value !== null ? tgt.value - P : null;
+      $('rrRisk').textContent = riskU !== null ? inr(riskU * qty) + ' (' + fmtNum(riskU) + ' pts)' : '–';
+      $('rrReward').textContent = rewU !== null ? inr(rewU * qty) + ' (' + fmtNum(rewU) + ' pts)' : '–';
+      if (riskU !== null && rewU !== null && riskU > 0) {
+        var r = rewU / riskU;
+        $('rrRatio').textContent = '1 : ' + fmtNum(r);
+        $('rrFlag').innerHTML = r < 2
+          ? '<div class="warn">⚠ Below 1:2. The reward is less than twice the risk. · जोखीम:परतावा 1:2 पेक्षा कमी</div>'
+          : '<div class="okmsg">✓ Meets 1:2 or better · 1:2 किंवा त्याहून चांगले</div>';
+      } else {
+        $('rrRatio').textContent = '–';
+        $('rrFlag').innerHTML = '<div class="note">Enter both stop-loss and target to see the ratio.</div>';
+      }
+    } else {
+      $('rrBox').classList.add('hidden');
+    }
+
+    // Chart
+    if (core) {
+      var marker = null;
+      if (m === 'A' && spotExp.value !== null && gross !== null) marker = { x: spotExp.value, y: gross, label: 'Expiry' };
+      if (m === 'B' && spotNow.value !== null && gross !== null) marker = { x: spotNow.value, y: gross, label: 'Now' };
+      drawChart(t, K, P, qty, be, marker);
+      var cn = 'Curve shows gross P/L at expiry for different Nifty levels (charges not included).';
+      if (m === 'B') cn += marker ? ' The dot shows your current P/L at today’s spot.' : '';
+      $('chartNote').textContent = cn;
+    } else {
+      $('chartBox').innerHTML = '<div class="chart-empty">Chart appears once strike and premium are valid.</div>';
+      $('chartNote').textContent = '';
+    }
+
+    $('addTrade').disabled = !lastTrade;
+  }
+
+  function row(k, v, cls) { return '<tr><td>' + k + '</td><td class="' + (cls || '') + '">' + v + '</td></tr>'; }
+
+  /* ---------- SVG payoff chart ---------- */
+  function drawChart(t, K, P, qty, be, marker) {
+    var W = 360, H = 240, L = 54, R = 14, T = 22, B = 34;
+    var pay = function (x) { return (intrinsic(t, K, x) - P) * qty; };
+
+    var half = Math.max(K * 0.03, P * 3, 1);
+    half = Math.max(half, Math.abs(be - K) * 1.6);
+    if (marker) half = Math.max(half, Math.abs(marker.x - K) * 1.25);
+    var x0 = Math.max(0, K - half), x1 = K + half;
+
+    var ys = [pay(x0), pay(x1), pay(K), 0];
+    if (marker) ys.push(marker.y);
+    var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+    var span = (yMax - yMin) || Math.abs(yMax) || 1;
+    yMin -= span * 0.12; yMax += span * 0.14;
+
+    var sx = function (x) { return L + (x - x0) / (x1 - x0) * (W - L - R); };
+    var sy = function (y) { return T + (yMax - y) / (yMax - yMin) * (H - T - B); };
+    var f = function (n) { return n.toFixed(1); };
+
+    var pts = [[x0, pay(x0)], [K, pay(K)], [x1, pay(x1)]];
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + f(sx(p[0])) + ' ' + f(sy(p[1])); }).join(' ');
+    var y0 = sy(0);
+    var area = 'M' + f(sx(x0)) + ' ' + f(y0) + ' ' +
+      pts.map(function (p) { return 'L' + f(sx(p[0])) + ' ' + f(sy(p[1])); }).join(' ') +
+      ' L' + f(sx(x1)) + ' ' + f(y0) + ' Z';
+
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Payoff chart: P/L at expiry versus Nifty price">';
+    s += '<defs>' +
+      '<clipPath id="cpUp"><rect x="0" y="0" width="' + W + '" height="' + f(Math.max(0, y0)) + '"/></clipPath>' +
+      '<clipPath id="cpDn"><rect x="0" y="' + f(y0) + '" width="' + W + '" height="' + f(Math.max(0, H - y0)) + '"/></clipPath>' +
+      '</defs>';
+
+    // Horizontal guides: max shown profit, zero, max loss
+    var maxLossY = -P * qty;
+    var topVal = Math.max(pay(x0), pay(x1));
+    var guides = [[0, '₹0']];
+    guides.push([maxLossY, compactInr(maxLossY)]);
+    if (topVal > 0 && sy(topVal) < y0 - 16) guides.push([topVal, compactInr(topVal)]);
+    guides.forEach(function (g) {
+      var yy = sy(g[0]);
+      s += '<line class="' + (g[0] === 0 ? 'c-zero' : 'c-grid') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + f(yy) + '" y2="' + f(yy) + '"/>';
+      s += '<text class="c-txt" x="' + (L - 6) + '" y="' + f(yy + 4) + '" text-anchor="end">' + g[1] + '</text>';
+    });
+
+    // Fills and payoff line
+    s += '<path class="c-pfill" d="' + area + '" clip-path="url(#cpUp)"/>';
+    s += '<path class="c-lfill" d="' + area + '" clip-path="url(#cpDn)"/>';
+
+    // Strike & breakeven verticals
+    s += '<line class="c-strike" x1="' + f(sx(K)) + '" x2="' + f(sx(K)) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+    if (be > x0 && be < x1) {
+      s += '<line class="c-be" x1="' + f(sx(be)) + '" x2="' + f(sx(be)) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      var beAnchor = sx(be) > W - 70 ? 'end' : (sx(be) < L + 40 ? 'start' : 'middle');
+      s += '<text class="c-txt-b" x="' + f(sx(be)) + '" y="' + (T - 8) + '" text-anchor="' + beAnchor + '">BE ' + fmtNum(be) + '</text>';
+    }
+    s += '<path class="c-line" d="' + line + '"/>';
+
+    // X-axis labels
+    var xb = H - B + 16;
+    s += '<text class="c-txt" x="' + f(sx(x0)) + '" y="' + xb + '" text-anchor="start">' + fmtNum(Math.round(x0), 0) + '</text>';
+    s += '<text class="c-txt" x="' + f(sx(K)) + '" y="' + xb + '" text-anchor="middle">K ' + fmtNum(K) + '</text>';
+    s += '<text class="c-txt" x="' + f(sx(x1)) + '" y="' + xb + '" text-anchor="end">' + fmtNum(Math.round(x1), 0) + '</text>';
+    s += '<text class="c-txt" x="' + f((L + W - R) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">Nifty price →</text>';
+
+    // Marker
+    if (marker) {
+      var mx = sx(marker.x), my = sy(marker.y);
+      var c = Math.abs(marker.y) < 0.005 ? 'n' : (marker.y > 0 ? 'p' : 'l');
+      s += '<line class="c-grid" x1="' + f(mx) + '" x2="' + f(mx) + '" y1="' + f(my) + '" y2="' + (H - B) + '" stroke-dasharray="2 3"/>';
+      s += '<circle class="c-dot ' + c + '" cx="' + f(mx) + '" cy="' + f(my) + '" r="7"/>';
+      var anchor = mx > W - 90 ? 'end' : (mx < L + 60 ? 'start' : 'middle');
+      var ly = my - 14 < T ? my + 24 : my - 14;
+      s += '<text class="c-mlbl ' + c + '" x="' + f(mx) + '" y="' + f(ly) + '" text-anchor="' + anchor + '">' +
+        marker.label + ' ' + fmtNum(marker.x) + ' · ' + signedInr(marker.y) + '</text>';
+    }
+    s += '</svg>';
+    $('chartBox').innerHTML = s;
+  }
+
+  /* ---------- Trade list ---------- */
+  function renderTrades() {
+    var ul = $('tradeList');
+    ul.innerHTML = '';
+    var total = 0;
+    trades.forEach(function (tr, i) {
+      total += tr.pl;
+      var li = document.createElement('li');
+      var desc = '<b>' + tr.type + ' ' + fmtNum(tr.strike) + '</b>' +
+        '<span>' + fmtNum(tr.prem) + ' → ' + fmtNum(tr.exit) + ' · ' + tr.lots + ' × ' + tr.lot +
+        (tr.mode === 'A' ? ' · expiry @ ' + fmtNum(tr.spot) : ' · live') + (tr.charges ? ' · net' : '') + '</span>';
+      li.innerHTML = '<div class="d">' + desc + '</div><div class="p ' + clsFor(tr.pl) + '">' + signedInr(tr.pl) + '</div>' +
+        '<button type="button" class="x" aria-label="Remove trade" data-i="' + i + '">×</button>';
+      ul.appendChild(li);
+    });
+    $('tradeTotalWrap').classList.toggle('hidden', trades.length === 0);
+    var te = $('tradeTotal');
+    te.textContent = signedInr(total);
+    te.className = 'v ' + clsFor(total);
+  }
+
+  /* ---------- Wiring ---------- */
+  function setType(tp) {
+    state.type = tp;
+    $('btnCE').setAttribute('aria-pressed', tp === 'CE');
+    $('btnPE').setAttribute('aria-pressed', tp === 'PE');
+    update();
+  }
+  function setMode(md) {
+    state.mode = md;
+    $('btnA').setAttribute('aria-pressed', md === 'A');
+    $('btnB').setAttribute('aria-pressed', md === 'B');
+    $('modeA').classList.toggle('hidden', md !== 'A');
+    $('modeB').classList.toggle('hidden', md !== 'B');
+    update();
+  }
+  $('btnCE').onclick = function () { setType('CE'); };
+  $('btnPE').onclick = function () { setType('PE'); };
+  $('btnA').onclick = function () { setMode('A'); };
+  $('btnB').onclick = function () { setMode('B'); };
+
+  function stepLots(d) {
+    var v = parseInt($('lots').value.replace(/,/g, ''), 10);
+    if (!(v > 0)) v = 1 - d; // so + from empty/invalid gives 1
+    v = Math.max(1, v + d);
+    $('lots').value = v;
+    update();
+  }
+  $('lotsMinus').onclick = function () { stepLots(-1); };
+  $('lotsPlus').onclick = function () { stepLots(1); };
+
+  $('chgSwitch').onclick = function () {
+    state.charges = !state.charges;
+    this.setAttribute('aria-checked', state.charges);
+    $('chgBox').classList.toggle('hidden', !state.charges);
+    if (!state.charges) { showErr('brok', ''); showErr('stt', ''); }
+    update();
+  };
+
+  $('addTrade').onclick = function () {
+    if (!lastTrade) return;
+    trades.push(lastTrade);
+    renderTrades();
+  };
+  $('tradeList').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('button.x') : null;
+    if (!b) return;
+    trades.splice(parseInt(b.getAttribute('data-i'), 10), 1);
+    renderTrades();
+  };
+  $('clearTrades').onclick = function () { trades = []; renderTrades(); };
+
+  ['strike', 'premium', 'lotSize', 'lots', 'spotExp', 'ltp', 'spotNow', 'sl', 'tgt', 'brok', 'stt'].forEach(function (id) {
+    $(id).oninput = update;
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
